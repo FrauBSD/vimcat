@@ -2,17 +2,23 @@
 .\"
 .\" Copyright (c) 2017-2026 Devin Teske <dteske@FreeBSD.org>
 .\"
-.\" $FrauBSD: vimcat/vimcat.1 2026-12-16 08:15:44 -0800 freebsdfrau $
+.\" $FrauBSD: vimcat/vimcat.1 2026-12-16 08:59:21 -0800 freebsdfrau $
 .\"
 .Dd December 16, 2026
 .Dt VIMCAT 1
 .Os
 .Sh NAME
 .Nm vimcat ,
+.Nm vimcath ,
 .Nm vimcatn
 .Nd print a file with Vim syntax highlighting
 .Sh SYNOPSIS
 .Nm vimcat
+.Oo
+.Bro Ar file ... | Fl Brc
+.Op Ar vim-argument ...
+.Oc
+.Nm vimcath
 .Oo
 .Bro Ar file ... | Fl Brc
 .Op Ar vim-argument ...
@@ -32,11 +38,6 @@ utilities write each
 to standard output, colored with ANSI sequences taken from
 .Xr vim 1
 syntax highlighting.
-Files are opened read-only.
-More than one
-.Ar file
-may be given.
-Each is highlighted in turn.
 .Pp
 .Nm vimcatn
 prints the line number ahead of each line.
@@ -44,9 +45,24 @@ The number is highlighted with Vim's
 .Ic LineNr
 group and padded to the width of the last line number.
 .Pp
+.Nm vimcath
+writes each
+.Ar file
+as an HTML document.
+The document comes from
+.Xr vim 1
+.Ic TOhtml .
+Each file is its own document.
+.Pp
+Files are opened read-only.
+More than one
+.Ar file
+may be given.
+Each is highlighted in turn.
+.Pp
 If no file is given, or the first file is a dash
 .Pq Sq Fl ,
-both utilities read standard input.
+each utility reads standard input.
 The dash is discarded.
 The input is held in a temporary file.
 Any
@@ -92,6 +108,14 @@ Terminal type.
 uses it to decide how many colors the highlighting maps onto.
 .El
 .Sh EXAMPLES
+Print
+.Pa /etc/group :
+.Bd -literal -offset indent
+vimcat /etc/group
+vimcatn /etc/group
+vimcath /etc/group
+.Ed
+.Pp
 Color
 .Pa /etc/group ,
 read from standard input, as the
@@ -111,6 +135,19 @@ vimcat - "+set ft=group" < /etc/group
 The same input, with line numbers:
 .Bd -literal -offset indent
 vimcatn - -c "set ft=group" < /etc/group
+.Ed
+.Pp
+The same input as HTML:
+.Bd -literal -offset indent
+vimcath - "+set ft=group" < /etc/group
+.Ed
+.Pp
+Pipe the HTML from
+.Nm vimcath
+into
+.Nm :
+.Bd -literal -offset indent
+vimcath /etc/group | vimcat
 .Ed
 .Pp
 Pipe the output of

@@ -1,0 +1,86 @@
+#!/bin/sh
+#! vi: set noautoindent :: Vi/ViM
+#!/usr/bin/env vim
+#! This is a shell script that executes itself as a vimscript to do its work
+#!-
+#! SPDX-License-Identifier: BSD-2-Clause
+#!
+#! Copyright (c) 2017-2026 Devin Teske <dteske@FreeBSD.org>
+#!
+#! $FrauBSD: vimcat/vimcath 2026-12-16 08:59:21 -0800 freebsdfrau $
+#! $Version: 1.0 $
+#!
+#!########################################################## SH MAIN
+: if 0
+	: "Bourne shell code goes here, but you cannot use if-statements"
+
+	case "$0" in
+	/*) script="$0" ;;
+	 *) script="$PWD/$0"
+	esac
+
+	hlfile=$( mktemp -t "${0##*/}.XXXXXXXX" )
+	trap 'rm -f "$hlfile"' EXIT
+
+	[ $# -lt 1 -o "$1" = "-" ] && {
+		tmpfile=$( mktemp -t "${0##*/}.XXXXXXXX" )
+		trap 'rm -f "$hlfile" "$tmpfile"' EXIT
+		cat > "$tmpfile" || exit
+		[ $# -gt 0 ] && shift 1 # -
+		set -- "$tmpfile" "$@"
+	}
+
+	: "Do not start a line with -c (Vim :change reads until a lone period)"
+	: "syntax on runs before a +cmd or -c, so set syntax= and set ft= are kept"
+	: "Silent mode never loads the real color table, so Vim's stdout is discarded"
+	export hlfile
+	vim -e -X -c "let g:html_no_progress=1" -c "let g:html_number_lines=0" -c \
+		"let g:html_ignore_folding=1" -c "syntax on" -R "$@" -c \
+		"source $script" -c "call HtmlCat()" -c qa! < /dev/tty > /dev/null
+	cat "$hlfile"
+
+	exit
+
+	: "The remainder of this file is vimscript"
+: endif
+#!########################################################## VIM FUNCTIONS
+
+:
+: "Append one HTML document per buffer.  2html.vim leaves that document current."
+:
+function! HtmlCat()
+	let bufs = []
+	for bnr in range(1, bufnr("$"))
+		if buflisted(bnr) && getbufvar(bnr, "&buftype") == ""
+			call add(bufs, bnr)
+		endif
+	endfor
+
+	for bnr in bufs
+		execute "buffer" bnr
+
+		: "syntax on loads highlighting for the current buffer only."
+		: "A later buffer keeps its filetype with b:current_syntax unset."
+		if &filetype != "" && !exists("b:current_syntax")
+			for name in split(&filetype, '\.')
+				if !empty(name)
+					execute "runtime! syntax/" . name . ".vim syntax/" . name . "/*.vim"
+				endif
+			endfor
+		endif
+
+		runtime! syntax/2html.vim
+		call writefile(getline(1, "$"), $hlfile, "a")
+		setlocal buftype=nofile
+		setlocal nomodified
+		bwipeout!
+	endfor
+endfunction
+
+#!########################################################## VIM MAIN
+
+set nocompatible
+
+#!##############################################################################
+#! END
+#!##############################################################################
