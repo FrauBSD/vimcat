@@ -6,9 +6,9 @@
 #
 ############################################################ IDENT(1)
 #
-# $Title: vimcat - print a file with Vim syntax highlighting $
+# $Title: vimcat - cat with Vim syntax highlighting $
 # $Copyright: 2017-2026 Devin Teske. All rights reserved. $
-# $FrauBSD: vimcat/Makefile 2026-12-16 10:08:38 -0800 freebsdfrau $
+# $FrauBSD: vimcat/Makefile 2026-12-16 10:16:16 -0800 freebsdfrau $
 #
 ############################################################ PATHS
 
