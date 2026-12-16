@@ -1,8 +1,8 @@
 ############################################################ IDENT(1)
 #
 # $Title: Makefile for installing viotop $
-# $Copyright: 2020 Devin Teske. All rights reserved. $
-# $FrauBSD: vimcat/GNUmakefile 2026-12-15 22:11:24 -0800 freebsdfrau $
+# $Copyright: 2020-2026 Devin Teske. All rights reserved. $
+# $FrauBSD: vimcat/GNUmakefile 2026-12-16 09:43:09 -0800 freebsdfrau $
 #
 ############################################################ CONFIGURATION
 
@@ -31,12 +31,15 @@ all:
 install:
 	$(MKDIR_P) $(BINDIR) $(MANDIR)
 	$(CP_F) $(PROG) $(BINDIR)/
+	$(CP_F) $(PROG)h $(BINDIR)/
 	$(CP_F) $(PROG)n $(BINDIR)/
 	$(CP_F) $(PROG).1 $(MANDIR)/
+	$(LN_SF) $(PROG).1 $(MANDIR)/$(PROG)h.1
 	$(LN_SF) $(PROG).1 $(MANDIR)/$(PROG)n.1
 
 uninstall:
-	$(RM_F) $(BINDIR)/$(PROG) $(BINDIR)/$(PROG)n
+	$(RM_F) $(BINDIR)/$(PROG) $(BINDIR)/$(PROG)h $(BINDIR)/$(PROG)n
+	$(RM_F) $(MANDIR)/$(PROG).1 $(MANDIR)/$(PROG)h.1 $(MANDIR)/$(PROG)n.1
 
 ################################################################################
 # END
