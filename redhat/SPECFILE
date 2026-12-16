@@ -74,6 +74,7 @@ cat with vim syntax highlight
 %changelog
 * Tue Dec 15 2026 Devin Teske <dteske@freebsd.org> 1.1-1
 - Update vimcatn formatting to reduce differences between vimcat
+- Bugfix for vim-9.2.1302
 * Sun May 31 2020 Devin Teske <dteske@freebsd.org> 1.0-1
 - Package released.
 * Sat Jun 15 2019 Devin Teske <dteske@freebsd.org> 1.0-1

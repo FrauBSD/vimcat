@@ -4,7 +4,7 @@
 #! This is a shell script that executes itself as a vimscript to do its work
 #!-
 #! Copyright (c) 2008 Matthew J. Wozniski <mjw@drexel.edu>
-#! Copyright (c) 2017 Devin Teske <dteske@FreeBSD.org>
+#! Copyright (c) 2017-2026 Devin Teske <dteske@FreeBSD.org>
 #! All rights reserved.
 #! 
 #! Redistribution and use in source and binary forms, with or without
@@ -28,8 +28,7 @@
 #! OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 #! SUCH DAMAGE.
 #!
-#! $FreeBSD$
-#! $FrauBSD: vimcat/vimcat 2020-05-31 22:00:05 -0700 freebsdfrau $
+#! $FrauBSD: vimcat/vimcat 2026-12-15 18:36:43 -0800 freebsdfrau $
 #!
 #!########################################################## SH MAIN
 : if 0
@@ -54,8 +53,9 @@
 		set -- "$tmpfile" "$@"
 	}
 
-	vim -e -X -R "$@" -c "source $script" -c "visual" \
-		-c "bufdo call AnsiHighlight()" -c qa < /dev/tty | awk '
+	: "Do not start a line with -c (Vim :change reads until a lone period)"
+	vim -e -X -R "$@" -c "source $script" -c "visual" -c \
+		"bufdo call AnsiHighlight()" -c qa < /dev/tty | awk '
 			NR == 1 { sub(/^[^"]*"[^"]*"[[:space:]]*/, "") }
 			gsub(/\x1b\[[[:digit:]]+;1H/, "") { }
 			!/^\x1b\[\?1l/
