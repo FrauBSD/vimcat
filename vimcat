@@ -28,8 +28,8 @@
 #! OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 #! SUCH DAMAGE.
 #!
-#! $FrauBSD: vimcat/vimcat 2026-12-15 18:55:20 -0800 freebsdfrau $
-#! $Version: 1.2 $
+#! $FrauBSD: vimcat/vimcat 2026-12-15 19:22:01 -0800 freebsdfrau $
+#! $Version: 1.2.1 $
 #!
 #!########################################################## SH MAIN
 : if 0
@@ -183,10 +183,6 @@ function! AnsiHighlight()
 	: "Reset the colors to default after displaying the file"
 	let retv[-1] .= "\<Esc>[0m"
 
-	if !$darwin
-		echo ""
-	endif
-
 	return writefile([""] + retv, "/dev/stdout", "b")
 endfunction
 
@@ -200,6 +196,10 @@ if &t_Co
 else
 	let s:type = "term"
 endif
+
+: "Prevent blank line on exit"
+set t_ti=
+set t_te=
 
 : "Prevent statusmsg on exit when reading stdin on Darwin"
 if $darwin
