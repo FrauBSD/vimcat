@@ -2,7 +2,9 @@
 .\"
 .\" Copyright (c) 2017-2026 Devin Teske <dteske@FreeBSD.org>
 .\"
-.Dd December 15, 2026
+.\" $FrauBSD: vimcat/vimcat.1 2026-12-16 08:15:44 -0800 freebsdfrau $
+.\"
+.Dd December 16, 2026
 .Dt VIMCAT 1
 .Os
 .Sh NAME
@@ -116,8 +118,19 @@ Pipe the output of
 .Bd -literal -offset indent
 diff -u file1 file2 | vimcat
 .Ed
+.Pp
+Use
+.Nm
+as
+.Ev MANPAGER
+for
+.Xr man 1 :
+.Bd -literal -offset indent
+env MANPAGER='vimcat - +"set ft=man"' man cat
+.Ed
 .Sh SEE ALSO
 .Xr diff 1 ,
+.Xr man 1 ,
 .Xr vim 1
 .Sh AUTHORS
 .An Devin Teske Aq Mt dteske@FreeBSD.org
