@@ -9,7 +9,7 @@ Group: Applications/Editors
 
 Summary: vimcat
 License: BSD
-Version: 1.1
+Version: 1.2
 Release: 1
 Buildarch: noarch
 
@@ -72,6 +72,9 @@ cat with vim syntax highlight
 
 
 %changelog
+* Tue Dec 15 2026 Devin Teske <dteske@freebsd.org> 1.2-1
+- Bugfix for macOS which sets skip_defaults_vim and therefore never runs
+  syntax on which FreeBSD gets from defaults.vim
 * Tue Dec 15 2026 Devin Teske <dteske@freebsd.org> 1.1-1
 - Update vimcatn formatting to reduce differences between vimcat
 - Bugfix for vim-9.2.1302
