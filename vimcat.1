@@ -2,7 +2,7 @@
 .\"
 .\" Copyright (c) 2017-2026 Devin Teske <dteske@FreeBSD.org>
 .\"
-.\" $FrauBSD: vimcat/vimcat.1 2026-12-16 08:59:21 -0800 freebsdfrau $
+.\" $FrauBSD: vimcat/vimcat.1 2026-12-16 11:50:18 -0800 freebsdfrau $
 .\"
 .Dd December 16, 2026
 .Dt VIMCAT 1
@@ -14,16 +14,19 @@
 .Nd print a file with Vim syntax highlighting
 .Sh SYNOPSIS
 .Nm vimcat
+.Op Fl hv
 .Oo
 .Bro Ar file ... | Fl Brc
 .Op Ar vim-argument ...
 .Oc
 .Nm vimcath
+.Op Fl hv
 .Oo
 .Bro Ar file ... | Fl Brc
 .Op Ar vim-argument ...
 .Oc
 .Nm vimcatn
+.Op Fl hv
 .Oo
 .Bro Ar file ... | Fl Brc
 .Op Ar vim-argument ...
@@ -53,6 +56,13 @@ The document comes from
 .Xr vim 1
 .Ic TOhtml .
 Each file is its own document.
+.Pp
+If the first argument is
+.Fl h ,
+a usage statement is written to standard error and the utility exits 1.
+If the first argument is
+.Fl v ,
+the version is written to standard output and the utility exits 0.
 .Pp
 Files are opened read-only.
 More than one

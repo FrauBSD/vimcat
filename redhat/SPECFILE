@@ -9,7 +9,7 @@ Group: Applications/Editors
 
 Summary: vimcat
 License: BSD
-Version: 2.0.2
+Version: 2.1
 Release: 1
 Buildarch: noarch
 
@@ -76,6 +76,9 @@ cat with vim syntax highlight
 
 
 %changelog
+* Tue Dec 16 2026 Devin Teske <dteske@freebsd.org> 2.1-1
+- Add support for -h to print usage statement
+- Add support for -v to print version information
 * Tue Dec 16 2026 Devin Teske <dteske@freebsd.org> 2.0.2-1
 - Eliminate unnecessary eval statements
 - Add vimcath for producing html output

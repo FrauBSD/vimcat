@@ -7,12 +7,44 @@
 #!
 #! Copyright (c) 2017-2026 Devin Teske <dteske@FreeBSD.org>
 #!
-#! $FrauBSD: vimcat/vimcath 2026-12-16 08:59:21 -0800 freebsdfrau $
-#! $Version: 1.0 $
+#! $FrauBSD: vimcat/vimcath 2026-12-16 11:50:18 -0800 freebsdfrau $
 #!
+#!########################################################## SH GLOBALS
+: if 0 # "NB: do not use if-statements"
+
+VERSION='$Version: 1.1 $'
+
+pgm="${0##*/}" # Program basename
+
+: endif
+#!########################################################## SH FUNCTIONS
+: if 0 # "NB: do not use if-statements"
+
+usage()
+{
+	local optfmt="\t%-5s %s\n"
+
+	exec >&2
+	printf "Usage: %s [-hv] [{file ... | -} [vim-argument ...]]\n" \
+		"$pgm"
+	printf "Options:\n"
+	printf "$optfmt" "-h" "Print usage statement and exit."
+	printf "$optfmt" "-v" "Print version information and exit."
+	exit 1
+}
+
+: endif
 #!########################################################## SH MAIN
-: if 0
-	: "Bourne shell code goes here, but you cannot use if-statements"
+: if 0 # "NB: do not use if-statements"
+
+	case "$1" in
+	-h) usage ;; # NOTREACHED
+	-v)
+		VERSION="${VERSION#*: }"
+		echo "${VERSION% $}"
+		exit 0
+		;;
+	esac
 
 	case "$0" in
 	/*) script="$0" ;;
@@ -42,6 +74,7 @@
 	exit
 
 	: "The remainder of this file is vimscript"
+
 : endif
 #!########################################################## VIM FUNCTIONS
 
