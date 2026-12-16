@@ -1,0 +1,124 @@
+.\" SPDX-License-Identifier: BSD-2-Clause
+.\"
+.\" Copyright (c) 2017-2026 Devin Teske <dteske@FreeBSD.org>
+.\"
+.Dd December 15, 2026
+.Dt VIMCAT 1
+.Os
+.Sh NAME
+.Nm vimcat ,
+.Nm vimcatn
+.Nd print a file with Vim syntax highlighting
+.Sh SYNOPSIS
+.Nm vimcat
+.Oo
+.Bro Ar file ... | Fl Brc
+.Op Ar vim-argument ...
+.Oc
+.Nm vimcatn
+.Oo
+.Bro Ar file ... | Fl Brc
+.Op Ar vim-argument ...
+.Oc
+.Sh DESCRIPTION
+The
+.Nm
+and
+.Nm vimcatn
+utilities write each
+.Ar file
+to standard output, colored with ANSI sequences taken from
+.Xr vim 1
+syntax highlighting.
+Files are opened read-only.
+More than one
+.Ar file
+may be given.
+Each is highlighted in turn.
+.Pp
+.Nm vimcatn
+prints the line number ahead of each line.
+The number is highlighted with Vim's
+.Ic LineNr
+group and padded to the width of the last line number.
+.Pp
+If no file is given, or the first file is a dash
+.Pq Sq Fl ,
+both utilities read standard input.
+The dash is discarded.
+The input is held in a temporary file.
+Any
+.Ar vim-argument
+after that dash is passed to
+.Xr vim 1
+after the temporary file.
+A
+.Ar vim-argument
+does not name input.
+When an argument is given and the first is not a dash, standard input is not read.
+.Pp
+File names come before any
+.Ar vim-argument .
+Those arguments are passed to
+.Xr vim 1
+after the names.
+Syntax highlighting is turned on before they run.
+They run once the files have been read, with the first file current, so a
+command such as
+.Ql set ft=
+or
+.Ql set syntax=
+changes that first file.
+Each file keeps its suffix, and
+.Xr vim 1
+chooses that buffer's filetype from the name.
+.Pp
+Standard input has no filename.
+The temporary file has no suffix, so the name does not supply a filetype.
+When
+.Ic filetype
+and
+.Ic syntax
+were left unset,
+.Xr vim 1
+chooses a filetype from the text of that file.
+.Sh ENVIRONMENT
+.Bl -tag -width "TERM "
+.It Ev TERM
+Terminal type.
+.Xr vim 1
+uses it to decide how many colors the highlighting maps onto.
+.El
+.Sh EXAMPLES
+Color
+.Pa /etc/group ,
+read from standard input, as the
+.Ql group
+filetype:
+.Bd -literal -offset indent
+vimcat - -c "set ft=group" < /etc/group
+.Ed
+.Pp
+The same
+.Xr vim 1
+command as a single argument:
+.Bd -literal -offset indent
+vimcat - "+set ft=group" < /etc/group
+.Ed
+.Pp
+The same input, with line numbers:
+.Bd -literal -offset indent
+vimcatn - -c "set ft=group" < /etc/group
+.Ed
+.Pp
+Pipe the output of
+.Xr diff 1 :
+.Bd -literal -offset indent
+diff -u file1 file2 | vimcat
+.Ed
+.Sh SEE ALSO
+.Xr diff 1 ,
+.Xr vim 1
+.Sh AUTHORS
+.An Devin Teske Aq Mt dteske@FreeBSD.org
+maintains this version.

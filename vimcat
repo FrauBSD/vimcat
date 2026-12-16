@@ -3,6 +3,8 @@
 #!/usr/bin/env vim
 #! This is a shell script that executes itself as a vimscript to do its work
 #!-
+#! SPDX-License-Identifier: BSD-2-Clause
+#!
 #! Copyright (c) 2008 Matthew J. Wozniski <mjw@drexel.edu>
 #! Copyright (c) 2017-2026 Devin Teske <dteske@FreeBSD.org>
 #! All rights reserved.
@@ -28,8 +30,8 @@
 #! OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
 #! SUCH DAMAGE.
 #!
-#! $FrauBSD: vimcat/vimcat 2026-12-15 19:22:01 -0800 freebsdfrau $
-#! $Version: 1.2.1 $
+#! $FrauBSD: vimcat/vimcat 2026-12-15 22:11:24 -0800 freebsdfrau $
+#! $Version: 2.0 $
 #!
 #!########################################################## SH MAIN
 : if 0
@@ -40,27 +42,24 @@
 	 *) script="$PWD/$0"
 	esac
 
-	: ${UNAME_s:=$( uname -s )}
-	export darwin=0
-	case "$UNAME_s" in
-	Darwin) darwin=1 ;;
-	esac
+	hlfile=$( mktemp -t "${0##*/}.XXXXXXXX" )
+	trap 'rm -f "$hlfile"' EXIT
 
 	[ $# -lt 1 -o "$1" = "-" ] && {
 		tmpfile=$( mktemp -t "${0##*/}.XXXXXXXX" )
-		trap 'rm -f "$tmpfile"' EXIT
+		trap 'rm -f "$hlfile" "$tmpfile"' EXIT
 		eval 'cat > "$tmpfile" || exit'
 		[ $# -gt 0 ] && shift 1 # -
 		set -- "$tmpfile" "$@"
 	}
 
 	: "Do not start a line with -c (Vim :change reads until a lone period)"
-	vim -e -X -R "$@" -c "source $script" -c "visual" -c \
-		"bufdo call AnsiHighlight()" -c qa < /dev/tty | awk '
-			NR == 1 { sub(/^[^"]*"[^"]*"[[:space:]]*/, "") }
-			gsub(/\x1b\[[[:digit:]]+;1H/, "") { }
-			!/^\x1b\[\?1l/
-		'
+	: "syntax on runs before a +cmd or -c, so set syntax= and set ft= are kept"
+	: "Silent mode never loads the real color table, so Vim's stdout is discarded"
+	export hlfile
+	vim -e -X -c "syntax on" -R "$@" -c "source $script" -c "visual" -c \
+		"silent bufdo call AnsiHighlight()" -c qa < /dev/tty > /dev/null
+	cat "$hlfile"
 
 	exit
 
@@ -159,6 +158,16 @@ endfunction
 function! AnsiHighlight()
 	let retv = []
 
+	: "syntax on loads highlighting for the current buffer only."
+	: "A later buffer keeps its filetype with b:current_syntax unset."
+	if &filetype != "" && !exists("b:current_syntax")
+		for name in split(&filetype, '\.')
+			if !empty(name)
+				execute "runtime! syntax/" . name . ".vim syntax/" . name . "/*.vim"
+			endif
+		endfor
+	endif
+
 	for lnum in range(1, line("$"))
 		let last = hlID("Normal")
 		let output = s:GroupToAnsi(last) . "\<Esc>[K"
@@ -183,27 +192,19 @@ function! AnsiHighlight()
 	: "Reset the colors to default after displaying the file"
 	let retv[-1] .= "\<Esc>[0m"
 
-	return writefile([""] + retv, "/dev/stdout", "b")
+	: "A NL inside an item is written as NUL.  An extra item ends the line."
+	let retv += [""]
+
+	return writefile(retv, $hlfile, "ab")
 endfunction
 
 #!########################################################## VIM MAIN
-
-syntax on
 
 set nocompatible
 if &t_Co
 	let s:type = "cterm"
 else
 	let s:type = "term"
-endif
-
-: "Prevent blank line on exit"
-set t_ti=
-set t_te=
-
-: "Prevent statusmsg on exit when reading stdin on Darwin"
-if $darwin
-	let ignored = system(":")
 endif
 
 #!##############################################################################
